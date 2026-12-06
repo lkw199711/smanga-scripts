@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { BdpanClient } from './bdpan.js';
+import { BdpanAuthorizationError, BdpanClient } from './bdpan.js';
 import { buildTransferPlan, validateCatalog } from './planner.js';
 import { clearStateRecord, loadState, needsLegacyLayoutRepair, saveState, shouldProcess } from './state.js';
 import type { CatalogFile, TransferRecord } from './types.js';
@@ -15,6 +15,7 @@ interface CliOptions {
   targetRoot: string;
   bdpanBin: string;
   execute: boolean;
+  authConfirmed: boolean;
   retryFailed: boolean;
   repairCompleted: boolean;
   clearRecord: boolean;
@@ -48,6 +49,7 @@ function parseArgs(input: string[]): CliOptions {
   let targetRoot = 'games';
   let bdpanBin = process.env.BDPAN_BIN || 'bdpan';
   let execute = false;
+  let authConfirmed = false;
   let retryFailed = false;
   let repairCompleted = false;
   let clearRecord = false;
@@ -65,6 +67,7 @@ function parseArgs(input: string[]): CliOptions {
     else if (argument === '--limit') limit = positiveInteger(readValue(args, index++, argument), argument);
     else if (argument === '--delay') delayMs = nonNegativeInteger(readValue(args, index++, argument), argument);
     else if (argument === '--execute') execute = true;
+    else if (argument === '--auth-confirmed') authConfirmed = true;
     else if (argument === '--retry-failed') retryFailed = true;
     else if (argument === '--repair-completed') repairCompleted = true;
     else if (argument === '--clear-record') clearRecord = true;
@@ -84,6 +87,7 @@ function parseArgs(input: string[]): CliOptions {
     targetRoot,
     bdpanBin,
     execute,
+    authConfirmed,
     retryFailed,
     repairCompleted,
     clearRecord,
@@ -112,6 +116,7 @@ function printHelp(): void {
   --repair-completed   修复指定旧版 completed 记录的双层目录（必须搭配 --post-id）
   --clear-record       清除指定文章的本地转存记录（必须搭配 --post-id）
   --execute            实际执行转存、修复或清除；不提供时仅预览
+  --auth-confirmed     明确同意百度网盘授权后使用，仅传给本次首个 bdpan 命令
 `);
 }
 
@@ -224,11 +229,10 @@ async function main(): Promise<void> {
     return;
   }
 
-  const client = new BdpanClient(options.bdpanBin);
-  await client.assertLoggedIn();
+  const client = new BdpanClient(options.bdpanBin, options.authConfirmed);
   console.log(options.repairCompleted
-    ? '\n✓ bdpan 已登录，开始修复旧目录'
-    : '\n✓ bdpan 已登录，开始串行转存');
+    ? '\n开始修复旧目录'
+    : '\n开始串行转存');
 
   let completed = 0;
   let submitted = 0;
@@ -259,6 +263,7 @@ async function main(): Promise<void> {
         completed += 1;
         console.log('  ✓ 旧双层目录已整理为单层正式游戏目录');
       } catch (error) {
+        if (error instanceof BdpanAuthorizationError) throw error;
         record.last_error = error instanceof Error ? error.message : String(error);
         record.updated_at = new Date().toISOString();
         state.records[key] = record;
@@ -305,6 +310,7 @@ async function main(): Promise<void> {
         console.log('  ✓ 转存并整理为单层正式游戏目录');
       }
     } catch (error) {
+      if (error instanceof BdpanAuthorizationError) throw error;
       if (record.status !== 'transferred') record.status = 'failed';
       record.last_error = error instanceof Error ? error.message : String(error);
       failed += 1;

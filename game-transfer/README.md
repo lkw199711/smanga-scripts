@@ -9,7 +9,7 @@
 - Debian/Linux AMD64 或 ARM64
 - Node.js 20.18.1 或更高版本
 - npm（也可使用 pnpm）
-- 已安装并登录 `bdpan`
+- 已安装 `bdpan`，需要授权时按下文操作
 
 ## 安装
 
@@ -70,6 +70,14 @@ npm start -- \
 ```
 
 脚本始终串行转存，默认在两次请求间等待 3 秒。
+
+## 百度网盘授权
+
+收到 `confirmation_required` 时，脚本会暂停批次。阅读终端中的安全须知并明确同意后，在原执行命令末尾加 `--auth-confirmed`。该参数只传给本次第一个 `bdpan` 命令。
+
+如果随后收到 `authorization_required`，在浏览器中打开终端给出的链接。页面显示授权成功后，使用原命令重新运行，去掉 `--auth-confirmed`。`bdpan` 会在执行时领取凭据并继续。
+
+授权暂停不会把当前游戏记为 `failed`。如果旧版本已把这次授权问题记为 `failed`，恢复执行时加 `--retry-failed`。如需只重试某个游戏，再加 `--post-id ID`。
 
 ## 状态与重复运行
 

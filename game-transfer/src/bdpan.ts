@@ -18,6 +18,13 @@ export class BdpanCommandError extends Error {
   }
 }
 
+export class BdpanAuthorizationError extends BdpanCommandError {
+  constructor(message: string) {
+    super(message);
+    this.name = 'BdpanAuthorizationError';
+  }
+}
+
 function asObject(value: unknown): JsonObject | null {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as JsonObject : null;
 }
@@ -46,6 +53,35 @@ export function parseJsonOutput(output: string): unknown {
     }
     throw new BdpanCommandError('无法解析 bdpan JSON 输出');
   }
+}
+
+function authorizationError(output: string): BdpanAuthorizationError | null {
+  if (!/"(?:confirmation_required|authorization_required)"/u.test(output)) return null;
+
+  let result: JsonObject | null;
+  try {
+    result = asObject(parseJsonOutput(output));
+  } catch {
+    return null;
+  }
+
+  const data = asObject(result?.data);
+  const message = stringValue(data?.message) ?? stringValue(result?.error);
+  if (data?.status === 'confirmation_required') {
+    return new BdpanAuthorizationError([
+      message ?? '百度网盘需要确认授权。',
+      '已暂停。阅读安全须知并明确同意后，用原参数加 --auth-confirmed 重新运行。',
+    ].join('\n'));
+  }
+  if (data?.status === 'authorization_required') {
+    const url = stringValue(data.auth_url);
+    return new BdpanAuthorizationError([
+      message ?? '百度网盘需要完成网页授权。',
+      url && !message?.includes(url) ? url : null,
+      '已暂停。按百度网盘的提示完成授权后，使用原参数重新运行，去掉 --auth-confirmed。',
+    ].filter(Boolean).join('\n'));
+  }
+  return null;
 }
 
 export function interpretTransferResult(value: unknown): InterpretedTransferResult {
@@ -126,15 +162,9 @@ export function redactSensitiveText(text: string, item: TransferPlanItem): strin
 export class BdpanClient {
   constructor(
     private readonly binary: string,
+    private authConfirmed = false,
     private readonly timeoutMs = 5 * 60_000,
   ) {}
-
-  async assertLoggedIn(): Promise<void> {
-    const result = await this.run(['whoami']);
-    if (!/(?:已登录|logged\s*in)/iu.test(`${result.stdout}\n${result.stderr}`)) {
-      throw new BdpanCommandError('bdpan 当前未登录，请先运行官方 login.sh');
-    }
-  }
 
   async transfer(item: TransferPlanItem): Promise<InterpretedTransferResult> {
     const args = ['transfer', item.share_url];
@@ -145,6 +175,7 @@ export class BdpanClient {
       const result = await this.run(args);
       return interpretTransferResult(parseJsonOutput(result.stdout));
     } catch (error) {
+      if (error instanceof BdpanAuthorizationError) throw error;
       const message = error instanceof Error ? error.message : String(error);
       throw new BdpanCommandError(redactSensitiveText(message, item));
     }
@@ -225,6 +256,11 @@ export class BdpanClient {
   }
 
   private run(args: string[]): Promise<CommandResult> {
+    if (this.authConfirmed) {
+      this.authConfirmed = false;
+      args = [...args, '--auth-confirmed'];
+    }
+
     return new Promise((resolve, reject) => {
       const child = spawn(this.binary, args, {
         env: process.env,
@@ -258,6 +294,11 @@ export class BdpanClient {
         clearTimeout(timer);
         if (stdout.length > maxOutput || stderr.length > maxOutput) {
           reject(new BdpanCommandError('bdpan 输出超过安全上限'));
+          return;
+        }
+        const authError = authorizationError(stdout) ?? authorizationError(stderr);
+        if (authError) {
+          reject(authError);
         } else if (code !== 0) {
           reject(new BdpanCommandError(stderr.trim() || stdout.trim() || `bdpan 退出码 ${String(code)}`));
         } else {
