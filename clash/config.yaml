@@ -287,6 +287,8 @@ rule-providers:
     behavior: domain
     payload:
       - "+.hanime1.me"
+      - "+.javdb.com"
+      - "+.jdbstatic.com"
       # 在此添加更多域名，格式: - "+.example.com"
 
   # 漫画相关域名

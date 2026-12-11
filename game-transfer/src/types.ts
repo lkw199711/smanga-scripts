@@ -37,6 +37,9 @@ export interface TransferredItem {
   path: string;
   saved_path: string | null;
   is_dir: boolean;
+  size?: number;
+  md5?: string;
+  fs_id?: string;
 }
 
 export type TransferStatus = 'submitted' | 'transferred' | 'completed' | 'failed';

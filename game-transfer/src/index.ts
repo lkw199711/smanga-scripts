@@ -2,10 +2,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { BdpanAuthorizationError, BdpanClient } from './bdpan.js';
+import { BdpanAuthorizationError, BdpanClient, loadBdpanEnv } from './bdpan.js';
 import { buildTransferPlan, validateCatalog } from './planner.js';
 import { clearStateRecord, loadState, needsLegacyLayoutRepair, saveState, shouldProcess } from './state.js';
-import type { CatalogFile, TransferRecord } from './types.js';
+import type { CatalogFile, TransferPlanItem, TransferRecord, TransferStateFile } from './types.js';
 
 const TOOL_DIR = path.dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 
@@ -15,7 +15,6 @@ interface CliOptions {
   targetRoot: string;
   bdpanBin: string;
   execute: boolean;
-  authConfirmed: boolean;
   retryFailed: boolean;
   repairCompleted: boolean;
   clearRecord: boolean;
@@ -49,7 +48,6 @@ function parseArgs(input: string[]): CliOptions {
   let targetRoot = 'games';
   let bdpanBin = process.env.BDPAN_BIN || 'bdpan';
   let execute = false;
-  let authConfirmed = false;
   let retryFailed = false;
   let repairCompleted = false;
   let clearRecord = false;
@@ -67,7 +65,6 @@ function parseArgs(input: string[]): CliOptions {
     else if (argument === '--limit') limit = positiveInteger(readValue(args, index++, argument), argument);
     else if (argument === '--delay') delayMs = nonNegativeInteger(readValue(args, index++, argument), argument);
     else if (argument === '--execute') execute = true;
-    else if (argument === '--auth-confirmed') authConfirmed = true;
     else if (argument === '--retry-failed') retryFailed = true;
     else if (argument === '--repair-completed') repairCompleted = true;
     else if (argument === '--clear-record') clearRecord = true;
@@ -87,7 +84,6 @@ function parseArgs(input: string[]): CliOptions {
     targetRoot,
     bdpanBin,
     execute,
-    authConfirmed,
     retryFailed,
     repairCompleted,
     clearRecord,
@@ -103,6 +99,7 @@ function printHelp(): void {
 用法：
   npm start -- --catalog ../game-catalog/data/acgyyg/2026-10.json
   npm start -- --catalog catalog.json --limit 1 --execute
+  npm run auth         单独执行百度网盘授权
 
 参数：
   --catalog FILE       game-catalog 生成的月度 JSON（必填）
@@ -112,29 +109,18 @@ function printHelp(): void {
   --post-id ID         只处理指定 WordPress 文章
   --limit N            最多选择 N 个待处理游戏
   --delay MS           两次转存之间的等待，默认 3000ms
-  --retry-failed       重试状态为 failed 的项目
+  --retry-failed       核对并恢复以前标为 failed 的项目
   --repair-completed   修复指定旧版 completed 记录的双层目录（必须搭配 --post-id）
   --clear-record       清除指定文章的本地转存记录（必须搭配 --post-id）
   --execute            实际执行转存、修复或清除；不提供时仅预览
-  --auth-confirmed     明确同意百度网盘授权后使用，仅传给本次首个 bdpan 命令
 `);
-}
-
-function loadLocalEnv(): void {
-  if (process.env.BDPAN_BIN) return;
-  try {
-    process.loadEnvFile(path.join(TOOL_DIR, '.env'));
-  } catch (error: unknown) {
-    const code = error && typeof error === 'object' && 'code' in error ? error.code : null;
-    if (code !== 'ENOENT') throw new Error('读取 game-transfer/.env 失败', { cause: error });
-  }
 }
 
 function sleep(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-function newRecord(item: ReturnType<typeof buildTransferPlan>[number], attempts: number): TransferRecord {
+function newRecord(item: TransferPlanItem, attempts: number): TransferRecord {
   return {
     post_id: item.post_id,
     game_name: item.game_name,
@@ -154,8 +140,92 @@ function newRecord(item: ReturnType<typeof buildTransferPlan>[number], attempts:
   };
 }
 
+async function processTransfer(
+  client: BdpanClient, item: TransferPlanItem, state: TransferStateFile, statePath: string,
+): Promise<'completed' | 'submitted' | 'failed'> {
+  const key = String(item.post_id);
+  const previous = state.records[key];
+  const record = previous?.share_fingerprint === item.share_fingerprint
+    ? previous
+    : newRecord(item, previous?.attempts ?? 0);
+  const saveRecord = async () => {
+    record.updated_at = new Date().toISOString();
+    state.records[key] = record;
+    await saveState(statePath, state);
+  };
+
+  let resume = record.status === 'transferred';
+  let phase = '转存结果待确认';
+  try {
+    let finalPaths: string[] | undefined;
+    if ((record === previous && record.status === 'failed') || (resume && !record.transferred_items?.length)) {
+      phase = '网盘核对失败';
+      const claimedPaths = Object.values(state.records).flatMap((entry) => {
+        if (entry.post_id === item.post_id || entry.transfer_dir !== item.transfer_dir) return [];
+        if (entry.status === 'completed') return [entry.final_path ?? entry.target_dir];
+        if (entry.status === 'transferred') return (entry.transferred_items ?? []).map((file) => file.path);
+        return [];
+      });
+      const found = await client.findTransferredItems(item, claimedPaths);
+      if (found && 'finalPaths' in found) {
+        finalPaths = found.finalPaths;
+        console.log('  ↳ 已核对正式目录');
+      } else if (found) {
+        record.status = 'transferred';
+        record.transferred_items = found.items;
+        record.saved_paths = found.items.map((entry) => entry.saved_path ?? entry.path);
+        record.last_error = null;
+        await saveRecord();
+        resume = false;
+        console.log('  ↳ 找到已转存文件，继续整理');
+      } else if (resume) {
+        throw new Error('已有转存完成记录，但网盘里找不到对应文件');
+      } else {
+        console.log('  ↳ 网盘里未找到对应文件，重试转存');
+      }
+    }
+
+    if (!finalPaths && record.status !== 'transferred') {
+      phase = '转存结果待确认';
+      record.attempts += 1;
+      const result = await client.transfer(item);
+      record.status = result.status === 'completed' ? 'transferred' : 'submitted';
+      record.task_id = result.taskId;
+      record.saved_paths = result.savedPaths;
+      record.transferred_items = result.items;
+      record.last_error = null;
+      if (record.status === 'transferred') await saveRecord();
+    }
+
+    if (record.status !== 'submitted') {
+      phase = '转存已确认，整理失败';
+      record.saved_paths = finalPaths ?? await client.normalizeTransferredItems(item, record.transferred_items, resume);
+      record.status = 'completed';
+      record.final_path = `/apps/bdpan/${item.target_dir}`;
+      record.layout_version = 2;
+      record.last_error = null;
+    }
+  } catch (error) {
+    if (error instanceof BdpanAuthorizationError) throw error;
+    if (record.status !== 'transferred') record.status = 'failed';
+    const reason = error instanceof Error ? error.message : String(error);
+    record.last_error = `${phase}：${reason}`;
+    await saveRecord();
+    console.error(`  ✗ ${record.last_error}`);
+    return 'failed';
+  }
+
+  await saveRecord();
+  if (record.status === 'submitted') {
+    console.log(`  ⏳ 已提交异步任务${record.task_id ? '（任务 ID 已保存）' : ''}`);
+    return 'submitted';
+  }
+  console.log('  ✓ 转存并整理为单层正式游戏目录');
+  return 'completed';
+}
+
 async function main(): Promise<void> {
-  loadLocalEnv();
+  loadBdpanEnv();
   const options = parseArgs(process.argv.slice(2));
   const catalog = JSON.parse(await fs.readFile(options.catalogPath, 'utf8')) as unknown;
   validateCatalog(catalog);
@@ -229,7 +299,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const client = new BdpanClient(options.bdpanBin, options.authConfirmed);
+  const client = new BdpanClient(options.bdpanBin);
   console.log(options.repairCompleted
     ? '\n开始修复旧目录'
     : '\n开始串行转存');
@@ -238,6 +308,11 @@ async function main(): Promise<void> {
   let submitted = 0;
   let failed = 0;
   let skipped = 0;
+  const retryPlan = new Map<number, TransferPlanItem>();
+  const countSuccess = (result: 'completed' | 'submitted') => {
+    if (result === 'completed') completed += 1;
+    else submitted += 1;
+  };
 
   for (const [index, item] of plan.entries()) {
     const key = String(item.post_id);
@@ -282,44 +357,25 @@ async function main(): Promise<void> {
 
     const resumeNormalization = existing?.status === 'transferred'
       && existing.share_fingerprint === item.share_fingerprint;
-    const record = resumeNormalization ? existing : newRecord(item, (existing?.attempts ?? 0) + 1);
     console.log(`[${index + 1}/${plan.length}] ${resumeNormalization ? '继续整理' : '转存'} ${item.game_name}`);
-    try {
-      if (!resumeNormalization) {
-        const result = await client.transfer(item);
-        record.status = result.status === 'completed' ? 'transferred' : 'submitted';
-        record.task_id = result.taskId;
-        record.saved_paths = result.savedPaths;
-        record.transferred_items = result.items;
-        record.updated_at = new Date().toISOString();
-        state.records[key] = record;
-        await saveState(statePath, state);
-      }
-
-      if (record.status === 'submitted') {
-        submitted += 1;
-        console.log(`  ⏳ 已提交异步任务${record.task_id ? '（任务 ID 已保存）' : ''}`);
-      } else {
-        const finalPaths = await client.normalizeTransferredItems(item, record.transferred_items ?? []);
-        record.status = 'completed';
-        record.saved_paths = finalPaths;
-        record.final_path = `/apps/bdpan/${item.target_dir}`;
-        record.layout_version = 2;
-        record.last_error = null;
-        completed += 1;
-        console.log('  ✓ 转存并整理为单层正式游戏目录');
-      }
-    } catch (error) {
-      if (error instanceof BdpanAuthorizationError) throw error;
-      if (record.status !== 'transferred') record.status = 'failed';
-      record.last_error = error instanceof Error ? error.message : String(error);
-      failed += 1;
-      console.error(`  ✗ ${record.last_error}`);
-    }
-    record.updated_at = new Date().toISOString();
-    state.records[key] = record;
-    await saveState(statePath, state);
+    const result = await processTransfer(client, item, state, statePath);
+    if (result === 'failed') retryPlan.set(item.post_id, item);
+    else countSuccess(result);
     if (options.delayMs > 0 && index < plan.length - 1) await sleep(options.delayMs);
+  }
+
+  const retryItems = [...retryPlan.values()].filter(
+    (item) => shouldProcess(state.records[String(item.post_id)], item, true).process,
+  );
+  if (retryItems.length) {
+    console.log(`\n开始第二轮，处理首轮失败的 ${retryItems.length} 项`);
+    for (const [index, item] of retryItems.entries()) {
+      if (options.delayMs > 0) await sleep(options.delayMs);
+      console.log(`[${index + 1}/${retryItems.length}] 恢复 ${item.game_name}`);
+      const result = await processTransfer(client, item, state, statePath);
+      if (result === 'failed') failed += 1;
+      else countSuccess(result);
+    }
   }
 
   console.log(`\n完成：${completed}，已提交：${submitted}，失败：${failed}，跳过：${skipped}`);
@@ -328,7 +384,10 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  const reason = error instanceof Error ? error : new Error(String(error));
-  console.error(`❌ ${reason.message}`);
+  if (error instanceof BdpanAuthorizationError) {
+    console.error('百度网盘需要授权，任务已中断。请先运行 npm run auth，完成授权后重新运行原命令。');
+  } else {
+    console.error('❌', error instanceof Error ? error.message : String(error));
+  }
   process.exitCode = 1;
 });
