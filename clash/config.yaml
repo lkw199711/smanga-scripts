@@ -4,15 +4,15 @@
 # 跑裸核用户请自行去掉下方控制面板模块的注释。
 # 机场订阅
 proxy-providers:
-  # 飞喵云:
-  #   url: "https://dafm.kuaikuaimao.top/feimiao/as?token=91cd398d8d4627e5dc6917ede5db9dec"
-  #   type: http
-  #   interval: 86400
-  #   health-check:
-  #     enable: true
-  #     url: https://www.gstatic.com/generate_204
-  #     interval: 300
-  #   proxy: 直连
+  飞喵云:
+    url: "https://dafm.kuaikuaimao.top/feimiao/as?token=91cd398d8d4627e5dc6917ede5db9dec"
+    type: http
+    interval: 86400
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+    proxy: 直连
   狗子云:
     url: "https://pwac.gzi8998-ddns0721.eu/api/v1/gzcloud/subscribe?token=0be9c0aacf47bb831c3779d3df4aa552"
     type: http
@@ -113,6 +113,7 @@ proxy-groups:
   - {name: 📲 Telegram, type: select, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点, 🌐 全部节点, 直连]}
   - {name: 🎥 NETFLIX, type: select, proxies: [🚀 默认代理, 🔯 狮城故转, 🔯 香港故转, 🔯 日本故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点, 🌐 全部节点, 直连]}
   - {name: 🎮 Steam, type: select, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点, 🌐 全部节点, 直连]}
+  - {name: 🎮 Rockstar, type: select, proxies: [🚀 默认代理, ♻️ 自动选择, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点, 🌐 全部节点, 直连]}
   - {name: 💶 PayPal, type: select, proxies: [🚀 默认代理, 🔯 日本故转, 🔯 香港故转, 🔯 狮城故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点, 🌐 全部节点, 直连]}
   - {name: 📚 Manga, type: select, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点, 🌐 全部节点, 直连]}
   - {name: 🌏 非日本 IP, type: select, proxies: [🔯 香港故转, 🔯 狮城故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, 🇭🇰 香港节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点]}
@@ -153,6 +154,8 @@ rules:
   # Steam 游戏内容下载优先直连；必须位于自定义代理和通用代理规则之前
   - RULE-SET,steam_download_domain,直连
   - RULE-SET,steam_cn_domain,直连
+  # Rockstar 启动器、Social Club 和下载 CDN 优先匹配专用代理组
+  - RULE-SET,rockstar_domain,🎮 Rockstar
   - RULE-SET,manga_proxy,📚 Manga
   - RULE-SET,manga_keyword,📚 Manga
   # 因版权限制屏蔽日本 IP 的网站
@@ -242,6 +245,19 @@ rule-providers:
       - "content.steampowered.com"
       - "content-origin.steampowered.com"
 
+  # Rockstar 游戏服务及下载、媒体 CDN
+  rockstar_domain:
+    type: inline
+    behavior: domain
+    payload:
+      - "+.rockstargames.com"
+      - "+.rockstarnorth.com"
+      - "+.rsg.ms"
+      - "+.rsg.sc"
+      - "gamedownloads-rockstargames-com.akamaized.net"
+      - "media-rockstargames-com.akamaized.net"
+      - "videos-rockstargames-com.akamaized.net"
+
   # 自定义直连域名列表 —— 命中 🛡️ 自定义直连分组（默认直连，可在面板切换为代理）
   my_direct:
     type: inline
@@ -279,6 +295,7 @@ rule-providers:
       - "+.huangguo.com"
       - "+.kamept.com"
       - "+.acgyyg"
+      - "+.audiences.me"
       # 在此添加更多域名，格式: - "+.example.com"
 
   # 因版权限制不能使用日本 IP 的网站
