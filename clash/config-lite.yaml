@@ -1,0 +1,346 @@
+# 必读！！！
+# 此版本没有做防泄露处理，如介意请使用另一个名字为configdns的版本
+# 注意规则在满足自己需求情况下，尽量做到精简，不要过度复杂，以免影响性能。
+# 跑裸核用户请自行去掉下方控制面板模块的注释。
+# 机场订阅
+proxy-providers:
+  飞喵云:
+    url: "https://dafm.kuaikuaimao.top/feimiao/as?token=91cd398d8d4627e5dc6917ede5db9dec"
+    type: http
+    interval: 86400
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+    proxy: 直连
+  狗子云:
+    url: "https://pwac.gzi8998-ddns0721.eu/api/v1/gzcloud/subscribe?token=0be9c0aacf47bb831c3779d3df4aa552"
+    type: http
+    interval: 86400
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+    proxy: 直连
+
+# 节点信息
+proxies:
+  - {name: 直连, type: direct}
+
+# 全局配置 
+mixed-port: 7890
+allow-lan: true
+bind-address: "*"
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+log-level: warning
+global-client-fingerprint: chrome
+keep-alive-idle: 600
+keep-alive-interval: 15
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+# 为防止使用插件朋友遇到面板问题，我注释掉了此模块。
+#external-controller: 0.0.0.0:9090
+#secret: ""
+#external-ui: ui
+#external-ui-name: zashboard
+#external-ui-url: "https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip"
+
+# 嗅探（fakeip下其实可以不用嗅探）
+sniffer:
+  enable: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - "Mijia Cloud"
+    - "+.push.apple.com"
+
+# 入站
+tun:
+  enable: true
+  # system/gvisor/mixed
+  stack: mixed
+  dns-hijack: ["any:53", "tcp://any:53"]
+  #使用nikki，混入全部不修改的情况，开启接口指定为nikki
+  #device: nikki
+  #使用仅内核自行修改下面三项为true
+  auto-route: false
+  auto-redirect: false
+  auto-detect-interface: false
+
+# DNS模块
+dns:
+  enable: true
+  cache-algorithm: arc
+  listen: 0.0.0.0:1053
+  ipv6: false
+  respect-rules: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 28.0.0.1/8
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - "rule-set:fakeipfilter_domain"
+  default-nameserver:
+    - https://223.5.5.5/dns-query
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+ 
+# 出站策略
+proxy-groups:
+  - {name: 🚀 默认代理, type: select, proxies: [🔯 亚洲故转, 🔯 美洲故转, 🔯 欧洲故转, 🔯 其他故转, ✈️ 飞喵云, ✈️ 狗子云, 直连]}
+  - {name: 📺 视频服务, type: select, proxies: [🚀 默认代理, 🔯 美洲故转, 🔯 亚洲故转, 🔯 欧洲故转, 🔯 其他故转, ✈️ 飞喵云, ✈️ 狗子云, 直连]}
+  - {name: 🍀 Google, type: select, proxies: [🚀 默认代理, 🔯 亚洲故转, 🔯 美洲故转, 🔯 欧洲故转, 🔯 其他故转, ✈️ 飞喵云, ✈️ 狗子云, 直连]}
+  - {name: 🤖 ChatGPT, type: select, proxies: [🚀 默认代理, 🔯 亚洲故转, 🔯 美洲故转, 🔯 欧洲故转, 🔯 其他故转, ✈️ 飞喵云, ✈️ 狗子云, 直连]}
+  - {name: 👨🏿‍💻 GitHub, type: select, proxies: [🚀 默认代理, 🔯 亚洲故转, 🔯 美洲故转, 🔯 欧洲故转, 🔯 其他故转, ✈️ 飞喵云, ✈️ 狗子云, 直连]}
+  - {name: 🎮 游戏节点, type: select, proxies: [🚀 默认代理, 🔯 亚洲故转, 🔯 美洲故转, 🔯 欧洲故转, 🔯 其他故转, ✈️ 飞喵云, ✈️ 狗子云, 直连]}
+  - {name: 📚 Manga, type: select, proxies: [🚀 默认代理, 🔯 亚洲故转, 🔯 美洲故转, 🔯 欧洲故转, 🔯 其他故转, ✈️ 飞喵云, ✈️ 狗子云, 直连]}
+  - name: 🌏 非日本 IP
+    type: select
+    include-all-providers: true
+    exclude-filter: '(?i)🇯🇵|日本|东京|東京|大阪|名古屋|福冈|福岡|横滨|橫濱|埼玉|札幌|冲绳|沖繩|Japan|Tokyo|Osaka|Nagoya|Fukuoka|Yokohama|Saitama|Sapporo|Okinawa|(?:^|[^a-z])JP(?:$|[^a-z])|(?:^|[^\p{L}])日(?:$|[^\p{L}])'
+    empty-fallback: REJECT
+  - {name: 🛡️ 自定义直连, type: select, proxies: [直连, 🚀 默认代理, 🔯 亚洲故转, 🔯 美洲故转, 🔯 欧洲故转, 🔯 其他故转, ✈️ 飞喵云, ✈️ 狗子云]}
+  - {name: 🐟 漏网之鱼, type: select, proxies: [🚀 默认代理, 🔯 亚洲故转, 🔯 美洲故转, 🔯 欧洲故转, 🔯 其他故转, ✈️ 飞喵云, ✈️ 狗子云, 直连]}
+
+  # 地区故转按节点名称识别，使用各订阅原有的健康检查
+  - name: 🔯 亚洲故转
+    type: fallback
+    include-all-providers: true
+    filter: '(?i)🇭🇰|🇲🇴|🇹🇼|🇯🇵|🇰🇷|🇸🇬|🇲🇾|🇻🇳|🇹🇭|🇵🇭|🇮🇩|🇮🇳|🇦🇪|🇹🇷|香港|澳门|澳門|台湾|臺灣|台灣|臺北|台北|日本|东京|東京|大阪|名古屋|福冈|福岡|横滨|橫濱|埼玉|札幌|冲绳|沖繩|韩国|韓國|首尔|首爾|新加坡|狮城|獅城|马来西亚|馬來西亞|越南|泰国|泰國|菲律宾|菲律賓|印尼|印度|迪拜|杜拜|土耳其|Hong[ -]?Kong|Maca[ou]|Taiwan|Taipei|Japan|Tokyo|Osaka|Nagoya|Fukuoka|Yokohama|Saitama|Sapporo|Okinawa|Korea|Seoul|한국|서울|Singapore|Malaysia|Vietnam|Thailand|Philippines|Indonesia|India|Dubai|Turkey|(?:^|[^a-z])(?:HK|MO|TW|JP|KR|SG|MY|VN|TH|PH|ID|IN|AE|TR)(?:$|[^a-z])|(?:^|[^\p{L}])(?:港|澳|台|臺|日|韩|韓|坡)(?:$|[^\p{L}])'
+  - name: 🔯 美洲故转
+    type: fallback
+    include-all-providers: true
+    filter: '(?i)🇺🇸|🇺🇲|🇨🇦|🇲🇽|🇧🇷|🇦🇷|🇨🇱|🇨🇴|美洲|美国|美國|加拿大|墨西哥|巴西|阿根廷|智利|哥伦比亚|哥倫比亞|洛杉矶|洛杉磯|纽约|紐約|西雅图|西雅圖|旧金山|舊金山|圣何塞|聖荷西|硅谷|芝加哥|达拉斯|達拉斯|迈阿密|邁阿密|多伦多|多倫多|温哥华|溫哥華|United[ -]?States|America|Canada|Mexico|Brazil|Argentina|Chile|Colombia|Los[ -]?Angeles|New[ -]?York|Seattle|San[ -]?(Francisco|Jose)|Chicago|Dallas|Miami|Toronto|Vancouver|(?:^|[^a-z])(?:USA?|CA|MX|BR|AR|CL|CO)(?:$|[^a-z])|(?:^|[^\p{L}])美(?:$|[^\p{L}])'
+  - name: 🔯 欧洲故转
+    type: fallback
+    include-all-providers: true
+    filter: '(?i)🇪🇺|🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇮🇪|🇮🇹|🇪🇸|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇵🇹|🇷🇺|欧洲|歐洲|德国|德國|英国|英國|法国|法國|荷兰|荷蘭|爱尔兰|愛爾蘭|意大利|義大利|西班牙|瑞士|瑞典|挪威|芬兰|芬蘭|丹麦|丹麥|比利时|比利時|奥地利|奧地利|波兰|波蘭|捷克|葡萄牙|俄罗斯|俄羅斯|法兰克福|法蘭克福|伦敦|倫敦|巴黎|阿姆斯特丹|莫斯科|Europe|Germany|Britain|United[ -]?Kingdom|France|Netherlands|Holland|Ireland|Italy|Spain|Switzerland|Sweden|Norway|Finland|Denmark|Belgium|Austria|Poland|Czech|Portugal|Russia|Frankfurt|London|Paris|Amsterdam|Moscow|(?:^|[^a-z])(?:EU|DE|GB|UK|FR|NL|IE|IT|ES|CH|SE|NO|FI|DK|BE|AT|PL|CZ|PT|RU)(?:$|[^a-z])|(?:^|[^\p{L}])(?:德|英|法)(?:$|[^\p{L}])'
+  - name: 🔯 其他故转
+    type: fallback
+    include-all-providers: true
+    # 排除上面三个地区组匹配的名称，修改地区筛选时同步更新这里
+    exclude-filter: "(?i)\
+      🇭🇰|🇲🇴|🇹🇼|🇯🇵|🇰🇷|🇸🇬|🇲🇾|🇻🇳|🇹🇭|🇵🇭|🇮🇩|🇮🇳|🇦🇪|🇹🇷|香港|澳门|澳門|台湾|臺灣|台灣|臺北|台北|日本|东京|東京|大阪|名古屋|福冈|福岡|横滨|橫濱|埼玉|札幌|冲绳|沖繩|韩国|韓國|首尔|首爾|新加坡|狮城|獅城|马来西亚|馬來西亞|越南|泰国|泰國|菲律宾|菲律賓|印尼|印度|迪拜|杜拜|土耳其|Hong[ -]?Kong|Maca[ou]|Taiwan|Taipei|Japan|Tokyo|Osaka|Nagoya|Fukuoka|Yokohama|Saitama|Sapporo|Okinawa|Korea|Seoul|한국|서울|Singapore|Malaysia|Vietnam|Thailand|Philippines|Indonesia|India|Dubai|Turkey|(?:^|[^a-z])(?:HK|MO|TW|JP|KR|SG|MY|VN|TH|PH|ID|IN|AE|TR)(?:$|[^a-z])|(?:^|[^\\p{L}])(?:港|澳|台|臺|日|韩|韓|坡)(?:$|[^\\p{L}])|\
+      🇺🇸|🇺🇲|🇨🇦|🇲🇽|🇧🇷|🇦🇷|🇨🇱|🇨🇴|美洲|美国|美國|加拿大|墨西哥|巴西|阿根廷|智利|哥伦比亚|哥倫比亞|洛杉矶|洛杉磯|纽约|紐約|西雅图|西雅圖|旧金山|舊金山|圣何塞|聖荷西|硅谷|芝加哥|达拉斯|達拉斯|迈阿密|邁阿密|多伦多|多倫多|温哥华|溫哥華|United[ -]?States|America|Canada|Mexico|Brazil|Argentina|Chile|Colombia|Los[ -]?Angeles|New[ -]?York|Seattle|San[ -]?(Francisco|Jose)|Chicago|Dallas|Miami|Toronto|Vancouver|(?:^|[^a-z])(?:USA?|CA|MX|BR|AR|CL|CO)(?:$|[^a-z])|(?:^|[^\\p{L}])美(?:$|[^\\p{L}])|\
+      🇪🇺|🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇮🇪|🇮🇹|🇪🇸|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇧🇪|🇦🇹|🇵🇱|🇨🇿|🇵🇹|🇷🇺|欧洲|歐洲|德国|德國|英国|英國|法国|法國|荷兰|荷蘭|爱尔兰|愛爾蘭|意大利|義大利|西班牙|瑞士|瑞典|挪威|芬兰|芬蘭|丹麦|丹麥|比利时|比利時|奥地利|奧地利|波兰|波蘭|捷克|葡萄牙|俄罗斯|俄羅斯|法兰克福|法蘭克福|伦敦|倫敦|巴黎|阿姆斯特丹|莫斯科|Europe|Germany|Britain|United[ -]?Kingdom|France|Netherlands|Holland|Ireland|Italy|Spain|Switzerland|Sweden|Norway|Finland|Denmark|Belgium|Austria|Poland|Czech|Portugal|Russia|Frankfurt|London|Paris|Amsterdam|Moscow|(?:^|[^a-z])(?:EU|DE|GB|UK|FR|NL|IE|IT|ES|CH|SE|NO|FI|DK|BE|AT|PL|CZ|PT|RU)(?:$|[^a-z])|(?:^|[^\\p{L}])(?:德|英|法)(?:$|[^\\p{L}])"
+    empty-fallback: REJECT
+
+  # 每个机场组只显示该订阅中的节点
+  - {name: ✈️ 飞喵云, type: select, use: [飞喵云]}
+  - {name: ✈️ 狗子云, type: select, use: [狗子云]}
+
+# 规则匹配
+rules:
+  - RULE-SET,private_ip,直连,no-resolve
+  - RULE-SET,private_domain,直连
+  # 自定义直连域名，命中 🛡️ 自定义直连分组（默认直连，可在面板切换为代理）
+  - RULE-SET,my_direct,🛡️ 自定义直连
+  # Steam 游戏内容下载优先直连；必须位于自定义代理和通用代理规则之前
+  - RULE-SET,steam_download_domain,直连
+  - RULE-SET,steam_cn_domain,直连
+  # Steam 商店和社区、Epic、Rockstar 统一使用游戏节点组
+  - RULE-SET,steam_domain,🎮 游戏节点
+  - RULE-SET,epic_domain,🎮 游戏节点
+  - RULE-SET,rockstar_domain,🎮 游戏节点
+  - RULE-SET,manga_proxy,📚 Manga
+  - RULE-SET,manga_keyword,📚 Manga
+  # 因版权限制屏蔽日本 IP 的网站
+  - RULE-SET,non_japan_proxy,🌏 非日本 IP
+  - RULE-SET,airport_proxy,🚀 默认代理
+  - RULE-SET,my_proxy,🚀 默认代理
+  - RULE-SET,proxylite,🚀 默认代理
+  - RULE-SET,ai,🤖 ChatGPT
+  - RULE-SET,github_domain,👨🏿‍💻 GitHub
+  - RULE-SET,youtube_domain,📺 视频服务
+  - RULE-SET,google_domain,🍀 Google
+  - RULE-SET,onedrive_domain,🚀 默认代理
+  - RULE-SET,microsoft_domain,🚀 默认代理
+  - RULE-SET,apple_domain,直连
+  - RULE-SET,tiktok_domain,🚀 默认代理
+  - RULE-SET,telegram_domain,🚀 默认代理
+  - RULE-SET,netflix_domain,📺 视频服务
+  - RULE-SET,paypal_domain,🚀 默认代理
+  - RULE-SET,apple_ip,直连
+  - RULE-SET,google_ip,🍀 Google
+  - RULE-SET,netflix_ip,📺 视频服务
+  - RULE-SET,telegram_ip,🚀 默认代理
+  - RULE-SET,geolocation-!cn,🚀 默认代理
+  - RULE-SET,cn_domain,直连
+  - RULE-SET,cn_ip,直连
+  - MATCH,🐟 漏网之鱼
+
+# 规则集
+## type：可选http/file/inline  behavior：可选domain/ipcidr/classical format：可选yaml/text/mrs
+rule-anchor:
+  ip: &ip {type: http, interval: 86400, behavior: ipcidr, format: mrs}
+  domain: &domain {type: http, interval: 86400, behavior: domain, format: mrs}
+  class: &class {type: http, interval: 86400, behavior: classical, format: text}
+rule-providers: 
+  fakeipfilter_domain: {<<: *domain, url: "https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs"}
+  private_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs"}
+  proxylite: { <<: *class, url: "https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/rules/proxy.list"}
+  ai: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs" }
+  youtube_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs"}
+  google_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs"}
+  github_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs"}
+  telegram_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs"}
+  netflix_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs"}
+  steam_cn_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.mrs"}
+  steam_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs"}
+  paypal_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs"}
+  onedrive_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs"}
+  microsoft_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs"}
+  apple_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs"}
+  speedtest_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ookla-speedtest.mrs"}
+  tiktok_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs"}
+  geolocation-!cn: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs"}
+  cn_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"}
+  
+  private_ip: {<<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs"}
+  cn_ip: { <<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs"}
+  google_ip: { <<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs"}
+  telegram_ip: { <<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs"}
+  netflix_ip: { <<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs"}
+  apple_ip: {<<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geoip/apple.mrs"}
+
+  # SteamPipe 内容/CDN 域名，补充 steam@cn 未覆盖的国际回退下载节点
+  steam_download_domain:
+    type: inline
+    behavior: domain
+    payload:
+      - "+.steamcontent.com"
+      - "+.steamserver.net"
+      - "steamcdn-a.akamaihd.net"
+      - "steampipe.akamaized.net"
+      - "steampipe-kr.akamaized.net"
+      - "steampipe-partner.akamaized.net"
+      - "steam.apac.qtlglb.com"
+      - "steam.eca.qtlglb.com"
+      - "steam.naeu.qtlglb.com"
+      - "steam.ru.qtlglb.com"
+      - "steam.cdn.on.net"
+      - "steam.cdn.orcon.net.nz"
+      - "steam.cdn.slingshot.co.nz"
+      - "steam.cdn.webra.ru"
+      - "edge.steam-dns.top.comcast.net"
+      - "a4e8s8k3.map2.ssl.hwcdn.net"
+      - "f3b7q2p3.ssl.hwcdn.net"
+      - "client-download.steampowered.com"
+      - "content.steampowered.com"
+      - "content-origin.steampowered.com"
+
+  # Epic 登录、商店、联机服务及下载 CDN
+  epic_domain:
+    type: inline
+    behavior: classical
+    payload:
+      - 'DOMAIN-SUFFIX,epicgames.com'
+      - 'DOMAIN-SUFFIX,epicgames.dev'
+      - 'DOMAIN-SUFFIX,epicgamescdn.com'
+      - 'DOMAIN-SUFFIX,fortnite.com'
+      - 'DOMAIN,cdn1.unrealengine.com'
+      - 'DOMAIN,cdn2.unrealengine.com'
+      - 'DOMAIN,egdownload.fastly-edge.com'
+      - 'DOMAIN,fortnite-vod.akamaized.net'
+      - 'DOMAIN-REGEX,^epicgames-download[0-9]+\.akamaized\.net$'
+      - 'DOMAIN-REGEX,^epicgames-download[0-9]+-[0-9]+\.file\.myqcloud\.com$'
+      - 'DOMAIN-REGEX,^cdn[0-9]+-epicgames-[0-9]+\.file\.myqcloud\.com$'
+
+  # Rockstar 游戏服务及下载、媒体 CDN
+  rockstar_domain:
+    type: inline
+    behavior: domain
+    payload:
+      - "+.rockstargames.com"
+      - "+.rockstarnorth.com"
+      - "+.rsg.ms"
+      - "+.rsg.sc"
+      - "gamedownloads-rockstargames-com.akamaized.net"
+      - "media-rockstargames-com.akamaized.net"
+      - "videos-rockstargames-com.akamaized.net"
+
+  # 自定义直连域名列表 —— 命中 🛡️ 自定义直连分组（默认直连，可在面板切换为代理）
+  my_direct:
+    type: inline
+    behavior: domain
+    payload:
+      # test-ipv6.com 测试页会通过 *.losangeles、*.lookup 等子域回显IP，需整域直连
+      - "+.test-ipv6.com"
+      # 在此添加更多直连域名，格式: - "example.com" 或 - "+.example.com"
+
+  # 机场域名列表，命中后走默认代理
+  airport_proxy:
+    type: inline
+    behavior: domain
+    payload:
+      - "+.套路云.com"
+      - "+.milkcloud.org"
+      - "+.kitty.work"
+      # - "+.naiyun.vip"
+      - "+.linkaa.xyz"
+      - "+.kitty.fo"
+      - "+.卷王机场.xyz"
+      - "+.2gouacg.com"
+
+  # 自定义代理域名列表 —— 需要走代理的域名直接加在 payload 下面
+  my_proxy:
+    type: inline
+    behavior: domain
+    payload:
+      - "+.ru"
+      - "+.giffgaff.com"
+      - "+.audiences.me"
+      - "+.foobar2000.org"
+      - "+.laowang.vip"
+      - "+.acgyxjvip.com"
+      - "+.huangguo.com"
+      - "+.kamept.com"
+      - "+.acgyyg"
+      - "+.audiences.me"
+      # 在此添加更多域名，格式: - "+.example.com"
+
+  # 因版权限制不能使用日本 IP 的网站
+  non_japan_proxy:
+    type: inline
+    behavior: domain
+    payload:
+      - "+.hanime1.me"
+      - "+.javdb.com"
+      - "+.jdbstatic.com"
+      - "+.18comic.vip"
+      # 在此添加更多域名，格式: - "+.example.com"
+
+  # 漫画相关域名
+  manga_proxy:
+    type: inline
+    behavior: domain
+    payload:
+      - "+.toomics.com"
+      - "+.toptoon.top"
+      - "+.omegascans.org"
+      - "+.99web.cc"
+      - "+.freexcomic.com"
+      - "+.wnacg.ru"
+      - "+.qy0.ru"
+      # 在此添加更多漫画域名
+
+  # 漫画关键字规则（DOMAIN-KEYWORD / DOMAIN-REGEX 等）
+  manga_keyword:
+    type: inline
+    behavior: classical
+    payload:
+      - "DOMAIN-KEYWORD,jjmhw"
+      # 继续添加其他关键字或正则规则
