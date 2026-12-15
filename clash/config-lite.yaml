@@ -144,6 +144,8 @@ proxy-groups:
 
 # 规则匹配
 rules:
+  # Cloudflare Turnstile 验证码使用默认代理
+  - DOMAIN-SUFFIX,challenges.cloudflare.com,🚀 默认代理
   - RULE-SET,private_ip,直连,no-resolve
   - RULE-SET,private_domain,直连
   # 自定义直连域名，命中 🛡️ 自定义直连分组（默认直连，可在面板切换为代理）
