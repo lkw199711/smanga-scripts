@@ -115,6 +115,7 @@ proxy-groups:
   - {name: 🎥 NETFLIX, type: select, proxies: [🚀 默认代理, 🔯 狮城故转, 🔯 香港故转, 🔯 日本故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点, 🌐 全部节点, 直连]}
   - {name: 🎮 Steam, type: select, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点, 🌐 全部节点, 直连]}
   - {name: 🎮 Rockstar, type: select, proxies: [🚀 默认代理, ♻️ 自动选择, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点, 🌐 全部节点, 直连]}
+  - {name: 🎮 Ubisoft, type: select, proxies: [🚀 默认代理, ♻️ 自动选择, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点, 🌐 全部节点, 直连]}
   - {name: 💶 PayPal, type: select, proxies: [🚀 默认代理, 🔯 日本故转, 🔯 香港故转, 🔯 狮城故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点, 🌐 全部节点, 直连]}
   - {name: 📚 Manga, type: select, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点, 🌐 全部节点, 直连]}
   - {name: 🌏 非日本 IP, type: select, proxies: [🔯 香港故转, 🔯 狮城故转, 🔯 美国故转, 🔯 欧洲故转, 🔯 台湾故转, 🔯 韩国故转, 🔯 其他故转, ♻️ 香港自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 欧洲自动, ♻️ 台湾自动, ♻️ 韩国自动, ♻️ 其他自动, 🇭🇰 香港节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🇪🇺 欧洲节点, 🇹🇼 台湾节点, 🌍 其他节点]}
@@ -150,8 +151,12 @@ proxy-groups:
 rules:
   # Cloudflare Turnstile 验证码使用默认代理
   - DOMAIN-SUFFIX,challenges.cloudflare.com,🚀 默认代理
+  - DOMAIN-SUFFIX,helium.computer,🚀 默认代理
+  - DOMAIN,services.helium.imput.net,🚀 默认代理
   - RULE-SET,private_ip,直连,no-resolve
   - RULE-SET,private_domain,直连
+  # 育碧游戏下载优先直连
+  - RULE-SET,ubisoft_download_domain,直连
   # 自定义直连域名，命中 🛡️ 自定义直连分组（默认直连，可在面板切换为代理）
   - RULE-SET,my_direct,🛡️ 自定义直连
   # Steam 游戏内容下载优先直连；必须位于自定义代理和通用代理规则之前
@@ -159,6 +164,7 @@ rules:
   - RULE-SET,steam_cn_domain,直连
   # Rockstar 启动器、Social Club 和下载 CDN 优先匹配专用代理组
   - RULE-SET,rockstar_domain,🎮 Rockstar
+  - RULE-SET,ubisoft_domain,🎮 Ubisoft
   - RULE-SET,manga_proxy,📚 Manga
   - RULE-SET,manga_keyword,📚 Manga
   # 因版权限制屏蔽日本 IP 的网站
@@ -264,6 +270,31 @@ rule-providers:
       - "gamedownloads-rockstargames-com.akamaized.net"
       - "media-rockstargames-com.akamaized.net"
       - "videos-rockstargames-com.akamaized.net"
+
+  # 育碧游戏文件与更新下载 CDN
+  ubisoft_download_domain:
+    type: inline
+    behavior: domain
+    payload:
+      - "uplaypc-s-ubisoft.cdn.ubi.com"
+      - "uplaypc-s-ubisoft.edgesuite.net"
+      - "ubiservices.cdn.ubi.com"
+      - "files.cdn.ubisoft.com"
+      - "nadeo-download.cdn.ubi.com"
+
+  # Ubisoft Connect 登录、联机及云存档
+  ubisoft_domain:
+    type: inline
+    behavior: domain
+    payload:
+      - "+.ubi.com"
+      - "+.ubisoft.com"
+      - "+.ubisoftconnect.com"
+      - "+.uplay.com"
+      - "ubisoft-uplay-savegames.s3.amazonaws.com"
+      - "ubisoft-orbit-savegames.s3.amazonaws.com"
+      - "ubisoft-avatars.akamaized.net"
+      - "ubistatic2-a.akamaihd.net"
 
   # 自定义直连域名列表 —— 命中 🛡️ 自定义直连分组（默认直连，可在面板切换为代理）
   my_direct:

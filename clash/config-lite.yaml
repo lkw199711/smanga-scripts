@@ -147,17 +147,22 @@ proxy-groups:
 rules:
   # Cloudflare Turnstile 验证码使用默认代理
   - DOMAIN-SUFFIX,challenges.cloudflare.com,🚀 默认代理
+  - DOMAIN-SUFFIX,helium.computer,🚀 默认代理
+  - DOMAIN,services.helium.imput.net,🚀 默认代理
   - RULE-SET,private_ip,直连,no-resolve
   - RULE-SET,private_domain,直连
+  # 育碧游戏下载优先直连
+  - RULE-SET,ubisoft_download_domain,直连
   # 自定义直连域名，命中 🛡️ 自定义直连分组（默认直连，可在面板切换为代理）
   - RULE-SET,my_direct,🛡️ 自定义直连
   # Steam 游戏内容下载优先直连；必须位于自定义代理和通用代理规则之前
   - RULE-SET,steam_download_domain,直连
   - RULE-SET,steam_cn_domain,直连
-  # Steam 商店和社区、Epic、Rockstar 统一使用游戏节点组
+  # Steam 商店和社区、Epic、Rockstar、Ubisoft 联机服务统一使用游戏节点组
   - RULE-SET,steam_domain,🎮 游戏节点
   - RULE-SET,epic_domain,🎮 游戏节点
   - RULE-SET,rockstar_domain,🎮 游戏节点
+  - RULE-SET,ubisoft_domain,🎮 游戏节点
   - RULE-SET,manga_proxy,📚 Manga
   - RULE-SET,manga_keyword,📚 Manga
   # 因版权限制屏蔽日本 IP 的网站
@@ -278,6 +283,31 @@ rule-providers:
       - "gamedownloads-rockstargames-com.akamaized.net"
       - "media-rockstargames-com.akamaized.net"
       - "videos-rockstargames-com.akamaized.net"
+
+  # 育碧游戏文件与更新下载 CDN
+  ubisoft_download_domain:
+    type: inline
+    behavior: domain
+    payload:
+      - "uplaypc-s-ubisoft.cdn.ubi.com"
+      - "uplaypc-s-ubisoft.edgesuite.net"
+      - "ubiservices.cdn.ubi.com"
+      - "files.cdn.ubisoft.com"
+      - "nadeo-download.cdn.ubi.com"
+
+  # Ubisoft Connect 登录、联机及云存档
+  ubisoft_domain:
+    type: inline
+    behavior: domain
+    payload:
+      - "+.ubi.com"
+      - "+.ubisoft.com"
+      - "+.ubisoftconnect.com"
+      - "+.uplay.com"
+      - "ubisoft-uplay-savegames.s3.amazonaws.com"
+      - "ubisoft-orbit-savegames.s3.amazonaws.com"
+      - "ubisoft-avatars.akamaized.net"
+      - "ubistatic2-a.akamaihd.net"
 
   # 自定义直连域名列表 —— 命中 🛡️ 自定义直连分组（默认直连，可在面板切换为代理）
   my_direct:
